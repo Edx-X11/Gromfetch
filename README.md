@@ -1,5 +1,3 @@
-<div align="center">
-
 ```text
    ███████╗    ██████╗ ██╗  ██╗
    ██╔════╝    ██╔══██╗╚██╗██╔╝   GROMFETCH
@@ -8,6 +6,8 @@
    ███████╗███╗██████╔╝██╔╝ ██╗   github.com/Edx-X11/Gromfetch
    ╚══════╝╚══╝╚═════╝ ╚═╝  ╚═╝
 ```
+
+<div align="center">
 
 **A tiny, fast system info tool written in C: Linux and Windows, one binary, no dependencies.**
 
