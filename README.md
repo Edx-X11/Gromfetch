@@ -1,11 +1,4 @@
-```text
-   ███████╗    ██████╗ ██╗  ██╗
-   ██╔════╝    ██╔══██╗╚██╗██╔╝   GROMFETCH
-   █████╗      ██║  ██║ ╚███╔╝    system info in C · Linux · Windows
-   ██╔══╝      ██║  ██║ ██╔██╗
-   ███████╗███╗██████╔╝██╔╝ ██╗   github.com/Edx-X11/Gromfetch
-   ╚══════╝╚══╝╚═════╝ ╚═╝  ╚═╝
-```
+<img src="assets/banner.png" alt="E_DX banner" width="100%">
 
 <div align="center">
 
