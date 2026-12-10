@@ -3,6 +3,26 @@
 
 `gromfetch` is a command-line tool written in C that displays system information, including details about the operating system, CPU, memory, GPU, and uptime. It is inspired by the popular tool Neofetch.
 
+## Windows (Windows Terminal)
+
+gromfetch also runs natively on Windows 10 and 11.
+
+**One click:** download `gromfetch-windows-x86_64.zip` from the [latest release](https://github.com/Edx-X11/Gromfetch/releases/latest), unzip it and double-click **`install.cmd`**. No admin needed. It:
+
+- installs `gromfetch.exe` to `%LOCALAPPDATA%\Programs\gromfetch` and adds it to your PATH
+- shows gromfetch whenever a new PowerShell tab opens (only for PowerShell versions whose script policy allows a profile; it never changes the policy)
+- adds a **gromfetch** profile with a *Blood Moon* colour scheme to Windows Terminal
+
+**Or one line in PowerShell:**
+
+```powershell
+irm https://github.com/Edx-X11/Gromfetch/releases/latest/download/install.ps1 | iex
+```
+
+To remove everything, double-click **`uninstall.cmd`**.
+
+Windows may warn that the files came from the internet (they aren't code-signed); choose *More info > Run anyway* if you trust the release.
+
 ## Usage
 
 1. Clone the repository to your local machine:

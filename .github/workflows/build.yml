@@ -1,0 +1,141 @@
+name: Build (Linux + Windows)
+
+# Builds and tests gromfetch on Linux and Windows on every push / pull request.
+# When you publish a GitHub release, it also attaches the downloads to that release.
+# For a release that already exists: Actions > this workflow > Run workflow > enter its tag.
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  release:
+    types: [ published ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the builds to (leave empty to only build)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (static, runs on any 64-bit Linux)
+        run: gcc -std=c11 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -O2 -static -s -o gromfetch gromfetch.c
+      - name: Run
+        run: ./gromfetch
+      - name: Package
+        run: |
+          mkdir dist
+          tar -czf dist/gromfetch-linux-x86_64.tar.gz gromfetch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (MSVC, C runtime bundled into the .exe)
+        run: |
+          cmake -B build -A x64
+          cmake --build build --config Release
+
+      - name: Test (ctest)
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Run and check the output
+        shell: pwsh
+        run: |
+          $out = (& .\build\Release\gromfetch.exe | Out-String)
+          Write-Host $out
+          foreach ($section in 'OS: ', 'Kernel: NT ', 'Uptime: ', 'CPU: ', 'Cores: ', 'Memory: ', 'GPU: ') {
+            if ($out -notmatch [regex]::Escape($section)) { throw "missing '$section' line" }
+          }
+          if ((($out -split "`n") -like 'CPU:*').Count -ne 1) { throw 'CPU line should appear exactly once' }
+          # show the output on the run's summary page
+          $enc = $out.Trim() -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A'
+          Write-Output "::notice title=gromfetch on Windows::$enc"
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $pkg = 'dist\gromfetch-windows-x86_64'
+          New-Item -ItemType Directory -Force $pkg | Out-Null
+          Copy-Item build\Release\gromfetch.exe, windows\install.ps1, windows\install.cmd, windows\uninstall.cmd $pkg
+          Compress-Archive -Path "$pkg\*" -DestinationPath dist\gromfetch-windows-x86_64.zip
+          Copy-Item build\Release\gromfetch.exe dist\gromfetch-windows-x86_64.exe   # for the one-line installer
+          Copy-Item windows\install.ps1 dist\install.ps1
+          Remove-Item -Recurse $pkg
+
+      - name: Test the one-click installer (as if install.cmd was double-clicked)
+        shell: cmd
+        run: |
+          mkdir %RUNNER_TEMP%\try
+          powershell -NoProfile -Command "Expand-Archive dist\gromfetch-windows-x86_64.zip -DestinationPath $env:RUNNER_TEMP\try"
+          cd /d %RUNNER_TEMP%\try
+          echo.| install.cmd
+
+      - name: Check what the installer did
+        shell: pwsh
+        run: |
+          $dir  = Join-Path $env:LOCALAPPDATA 'Programs\gromfetch'
+          $frag = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\gromfetch\gromfetch.json'
+          if (-not (Test-Path "$dir\gromfetch.exe")) { throw 'gromfetch.exe was not installed' }
+          $json = Get-Content -Raw $frag | ConvertFrom-Json
+          if ($json.profiles[0].name -ne 'gromfetch' -or $json.schemes[0].name -ne 'Blood Moon') { throw 'Windows Terminal fragment is wrong' }
+          if (-not (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -contains $dir)) { throw 'not on the user PATH' }
+          # a brand-new shell should find "gromfetch" through the PATH
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
+          gromfetch | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'gromfetch did not run from the PATH' }
+          $docs = [Environment]::GetFolderPath('MyDocuments')
+          Get-ChildItem "$docs\*PowerShell\Microsoft.PowerShell_profile.ps1" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "--- $($_.FullName)"; Get-Content $_ }
+
+      - name: Test the uninstaller
+        shell: cmd
+        run: |
+          cd /d %RUNNER_TEMP%\try
+          echo.| uninstall.cmd
+
+      - name: Check the uninstaller cleaned up
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\gromfetch'
+          if (Test-Path $dir) { throw 'install folder still there' }
+          if (Test-Path (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\gromfetch')) { throw 'fragment still there' }
+          if ((([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -contains $dir)) { throw 'still on the PATH' }
+          $docs = [Environment]::GetFolderPath('MyDocuments')
+          Get-ChildItem "$docs\*PowerShell\Microsoft.PowerShell_profile.ps1" -ErrorAction SilentlyContinue | ForEach-Object {
+            if (Select-String -Path $_ -SimpleMatch 'gromfetch' -Quiet) { throw "startup line left in $_" }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
+  attach-to-release:
+    needs: [ linux, windows ]
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Attach the downloads to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          ls -la dist
+          gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"

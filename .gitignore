@@ -50,3 +50,6 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# ...but keep the Windows installer scripts
+!windows/*.cmd
