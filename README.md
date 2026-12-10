@@ -1,17 +1,63 @@
-[![CMake on a single platform](https://github.com/Edx-X11/Gromfetch/actions/workflows/cmake-single-platform.yml/badge.svg)](https://github.com/Edx-X11/Gromfetch/actions/workflows/cmake-single-platform.yml)
-# gromfetch
+<div align="center">
 
-`gromfetch` is a command-line tool written in C that displays system information, including details about the operating system, CPU, memory, GPU, and uptime. It is inspired by the popular tool Neofetch.
+```text
+   ███████╗    ██████╗ ██╗  ██╗
+   ██╔════╝    ██╔══██╗╚██╗██╔╝   GROMFETCH
+   █████╗      ██║  ██║ ╚███╔╝    system info in C · Linux · Windows
+   ██╔══╝      ██║  ██║ ██╔██╗
+   ███████╗███╗██████╔╝██╔╝ ██╗   github.com/Edx-X11/Gromfetch
+   ╚══════╝╚══╝╚═════╝ ╚═╝  ╚═╝
+```
 
-## Windows (Windows Terminal)
+**A tiny, fast system info tool written in C: Linux and Windows, one binary, no dependencies.**
 
-gromfetch also runs natively on Windows 10 and 11.
+[![Latest release](https://img.shields.io/github/v/release/Edx-X11/Gromfetch?style=flat-square&color=d98a8f&label=release)](https://github.com/Edx-X11/Gromfetch/releases/latest)
+[![Build (Linux + Windows)](https://img.shields.io/github/actions/workflow/status/Edx-X11/Gromfetch/build.yml?branch=main&style=flat-square&label=build)](https://github.com/Edx-X11/Gromfetch/actions/workflows/build.yml)
+[![CMake](https://img.shields.io/github/actions/workflow/status/Edx-X11/Gromfetch/cmake-single-platform.yml?branch=main&style=flat-square&label=cmake)](https://github.com/Edx-X11/Gromfetch/actions/workflows/cmake-single-platform.yml)
+[![Downloads](https://img.shields.io/github/downloads/Edx-X11/Gromfetch/total?style=flat-square&color=b88caa)](https://github.com/Edx-X11/Gromfetch/releases)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-8a8fb8?style=flat-square)](LICENSE)
+![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-8fae8b?style=flat-square)
 
-**One click:** download `gromfetch-windows-x86_64.zip` from the [latest release](https://github.com/Edx-X11/Gromfetch/releases/latest), unzip it and double-click **`install.cmd`**. No admin needed. It:
+[Install](#-install) · [What it shows](#-what-it-shows) · [Windows Terminal](#-windows-terminal) · [Build from source](#-build-from-source) · [Troubleshooting](#-troubleshooting)
 
-- installs `gromfetch.exe` to `%LOCALAPPDATA%\Programs\gromfetch` and adds it to your PATH
-- shows gromfetch whenever a new PowerShell tab opens (only for PowerShell versions whose script policy allows a profile; it never changes the policy)
-- adds a **gromfetch** profile with a *Blood Moon* colour scheme to Windows Terminal
+</div>
+
+---
+
+## ✨ About
+
+`gromfetch` prints a quick summary of your machine (OS, kernel, uptime, CPU, cores, memory and every GPU) the moment you open a terminal. It's inspired by [Neofetch](https://github.com/dylanaraps/neofetch), but written in plain C, so it starts instantly and ships as a single small binary.
+
+```text
+------------------------------------------------
+OS: Arch Linux x86_64
+Kernel: 6.18.4-arch1-1
+Uptime: 2 days 7 hours 33 minutes
+CPU: AMD Ryzen 7 7800X3D 8-Core Processor
+Cores: 8 (16 threads)
+Memory: 31944 MB
+GPU: NVIDIA Corporation AD107 [GeForce RTX 4060]
+------------------------------------------------
+```
+<sub>Example output. Yours shows your own hardware.</sub>
+
+- ⚡ **Instant.** Native C, no interpreter, no startup delay
+- 🐧🪟 **Linux and Windows** from one source file, with the same output on both
+- 📦 **Zero dependencies.** The Linux build is fully static; the Windows `.exe` needs no runtime
+- 🎮 **Every GPU.** Shows CPU graphics *and* your graphics card, including a laptop's dGPU with no screen attached
+- 🖱️ **One-click Windows install** with Windows Terminal integration and a matching colour scheme
+
+---
+
+## 📥 Install
+
+### 🪟 Windows 10 / 11 (one click)
+
+1. Download **[`gromfetch-windows-x86_64.zip`](https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-windows-x86_64.zip)**
+2. Unzip it
+3. Double-click **`install.cmd`**
+
+No admin rights needed. Open a new Windows Terminal tab and gromfetch greets you.
 
 **Or one line in PowerShell:**
 
@@ -19,59 +65,200 @@ gromfetch also runs natively on Windows 10 and 11.
 irm https://github.com/Edx-X11/Gromfetch/releases/latest/download/install.ps1 | iex
 ```
 
-To remove everything, double-click **`uninstall.cmd`**.
+Just want the program? Grab **[`gromfetch-windows-x86_64.exe`](https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-windows-x86_64.exe)** and run it.
 
-Windows may warn that the files came from the internet (they aren't code-signed); choose *More info > Run anyway* if you trust the release.
+### 🐧 Linux (any 64-bit distro)
 
-## Usage
+```bash
+curl -LO https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-linux-x86_64.tar.gz
+tar -xzf gromfetch-linux-x86_64.tar.gz
+sudo install -m755 gromfetch /usr/local/bin/gromfetch
+gromfetch
+```
 
-1. Clone the repository to your local machine:
+The binary is statically linked, so it runs on Arch, Ubuntu, Fedora, Debian and the rest without needing matching libraries. For the GPU line, install `pciutils` (`lspci`) if your distro doesn't ship it.
 
-  git clone https://github.com/Edx-X11/Gromfetch
+**Show it every time you open a terminal:**
 
+```bash
+echo 'command -v gromfetch >/dev/null && gromfetch' >> ~/.bashrc   # bash
+echo 'command -v gromfetch >/dev/null && gromfetch' >> ~/.zshrc    # zsh
+```
 
-Build the executable:
-cd gromfetch
-mkdir build
-cd build
-cmake ..
-make
+### 🩸 Arch Linux with E_DX's install script
 
-Run gromfetch:
-./gromfetch
+[**E_DX's Arch Install Script**](https://github.com/Edx-X11/E_DX-s-Arch-install-Script) builds gromfetch for you and sets it to run in every terminal, alongside a riced KDE Plasma desktop for gaming, VR and VRChat.
 
+---
 
-This will display information about your system, including OS, CPU, memory, GPU, and uptime.
+## 🔍 What it shows
 
-Customization
-Feel free to modify the code to add more features, change the formatting, or customize the behavior to suit your preferences.
+| Line | Example | Linux source | Windows source |
+|---|---|---|---|
+| **OS** | `Arch Linux x86_64` / `Windows 11 Pro 24H2 x86_64` | `/etc/os-release` | Registry + `RtlGetVersion` |
+| **Kernel** | `6.18.4-arch1-1` / `NT 10.0.26100` | `uname` | `RtlGetVersion` |
+| **Uptime** | `2 days 7 hours 33 minutes` | `/proc/uptime` | `GetTickCount64` |
+| **CPU** | `AMD Ryzen 7 7800X3D 8-Core Processor` | `/proc/cpuinfo` | Registry |
+| **Cores** | `8 (16 threads)` | `/proc/cpuinfo` | `GetLogicalProcessorInformationEx` |
+| **Memory** | `31944 MB` (total) | `sysconf` | `GlobalMemoryStatusEx` |
+| **GPU** | one line per GPU | `lspci` | DXGI |
 
-Inspired by Neofetch
-gromfetch is inspired by Neofetch, a popular system information tool written in Bash. While gromfetch offers similar functionality, it is implemented in C, providing an opportunity for customization and learning.
+A few details worth knowing:
 
-License
-This project is licensed under the GNU GENERAL PUBLIC LICENSE.
+- **Windows 11** reports itself as "Windows 10" in the registry. gromfetch checks the build number and shows the right name.
+- Windows' built-in **Microsoft Basic Render Driver** is hidden when a real GPU is present, and only shown in VMs with nothing else.
+- CPUs that don't report a model name (some ARM boards) show `CPU: Unknown` and still count their threads.
 
-Contributing
-Contributions are welcome! If you find any issues or want to add improvements, please create a pull request.
+---
 
+## 💻 Windows Terminal
 
+The one-click installer (`install.cmd` / `install.ps1`) does four things, all without admin rights:
 
-Contact
-For any questions or feedback, you can reach out to me at matthewlewis2@proton.me.
+| | What | Where |
+|---|---|---|
+| 1 | Installs `gromfetch.exe` | `%LOCALAPPDATA%\Programs\gromfetch` |
+| 2 | Adds it to your **PATH** | your user PATH, so you can type `gromfetch` anywhere |
+| 3 | Runs gromfetch when a **PowerShell tab** opens | your PowerShell profile(s) |
+| 4 | Adds a **gromfetch profile** with a *Blood Moon* 🌕 colour scheme | a Windows Terminal [fragment](https://learn.microsoft.com/windows/terminal/json-fragment-extensions), so your own `settings.json` is never edited |
 
-Enjoy using gromfetch!
+**Your settings are respected.** Step 3 is only done for PowerShell versions whose script policy already allows a profile to run. The installer never changes your execution policy. If it skips a version, it tells you, and the Windows Terminal profile from step 4 still works.
 
-![image](https://github.com/Edx-X11/Gromfetch/assets/142403504/b08e62a9-b4bf-466f-86e1-f548d746b497)
+**Re-running** the installer updates gromfetch without adding duplicate lines.
 
+### Uninstall
 
-Install Required Dependencies:
-Arch Linux:
-sudo pacman -Syu     # Update system packages
-sudo pacman -S git cmake gcc
+Double-click **`uninstall.cmd`** from the zip, or run:
 
-Ubuntu:
-sudo apt update
-sudo apt install git cmake gcc
+```powershell
+irm https://github.com/Edx-X11/Gromfetch/releases/latest/download/install.ps1 -OutFile $env:TEMP\gf.ps1; & $env:TEMP\gf.ps1 -Uninstall
+```
 
-it should run on any linux distro without error. 
+This removes the program, the PATH entry, the startup line and the Windows Terminal profile.
+
+---
+
+## 🛠️ Build from source
+
+### Linux
+
+```bash
+# Arch
+sudo pacman -S --needed git cmake gcc pciutils
+# Ubuntu / Debian
+sudo apt install git cmake gcc pciutils
+# Fedora
+sudo dnf install git cmake gcc pciutils
+
+git clone https://github.com/Edx-X11/Gromfetch
+cd Gromfetch
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/gromfetch
+```
+
+No CMake? A single compiler call works too:
+
+```bash
+gcc -O2 -o gromfetch gromfetch.c
+```
+
+`gromfetch --shell` prints a ready-made build-and-run script:
+
+```bash
+./gromfetch --shell > build.sh && sh build.sh
+```
+
+### Windows
+
+With Visual Studio (Build Tools) and CMake installed, from a *Developer PowerShell*:
+
+```powershell
+git clone https://github.com/Edx-X11/Gromfetch
+cd Gromfetch
+cmake -B build -A x64
+cmake --build build --config Release
+.\build\Release\gromfetch.exe
+```
+
+The C runtime is bundled into the `.exe`, so it runs on machines without the Visual C++ redistributable.
+
+### Tests
+
+```bash
+ctest --test-dir build        # checks gromfetch runs and prints its sections
+```
+
+---
+
+## 🧯 Troubleshooting
+
+<details>
+<summary><b>Windows says "Windows protected your PC"</b></summary>
+
+The files aren't code-signed, so SmartScreen warns about anything new from the internet. Click **More info → Run anyway** if you trust the release. Every release is built from this repository's source by GitHub Actions ([see the runs](https://github.com/Edx-X11/Gromfetch/actions/workflows/build.yml)).
+</details>
+
+<details>
+<summary><b>gromfetch doesn't appear when I open PowerShell</b></summary>
+
+The installer only adds the startup line where PowerShell is allowed to run your profile. Check with:
+
+```powershell
+Get-ExecutionPolicy
+```
+
+If it says `Restricted`, the installer left your profile alone. You can still use the **gromfetch** profile in the Windows Terminal tab dropdown, or type `gromfetch` yourself. Changing the policy is your call; see Microsoft's [about_Execution_Policies](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_execution_policies).
+</details>
+
+<details>
+<summary><b><code>gromfetch</code> isn't recognised right after installing</b></summary>
+
+Terminals that were already open keep the old PATH. Open a new Windows Terminal window.
+</details>
+
+<details>
+<summary><b>Linux shows <code>GPU: Unknown</code></b></summary>
+
+gromfetch reads GPUs with `lspci`. Install `pciutils`: `sudo pacman -S pciutils` on Arch, `sudo apt install pciutils` on Ubuntu or Debian.
+</details>
+
+<details>
+<summary><b>CMake fails with "Compatibility with CMake &lt; 3.5 has been removed"</b></summary>
+
+That was gromfetch v1. Update to [v1.1 or newer](https://github.com/Edx-X11/Gromfetch/releases/latest), which supports CMake 4.
+</details>
+
+---
+
+## 📜 Changelog
+
+See the [releases page](https://github.com/Edx-X11/Gromfetch/releases) for full notes.
+
+- **v1.1**: CPU line no longer repeats once per thread; shows distro name, cores + threads, every GPU and uptime in days; builds with CMake 4; **native Windows build** with a one-click Windows Terminal installer; automatic Linux + Windows release builds
+- **v1**: first release
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Open an [issue](https://github.com/Edx-X11/Gromfetch/issues) or a pull request. Every pull request is built and tested automatically on Linux and Windows, including the installer.
+
+Ideas that would be great to have:
+
+- 🎨 ASCII distro logos next to the info
+- 📊 Memory *used* as well as total
+- 🖥️ Display resolution and shell name
+- 🍎 macOS support
+
+## 📄 License
+
+GNU General Public License v3.0. See [LICENSE](LICENSE).
+
+## 💬 Contact
+
+Questions or feedback? Reach out at **matthewlewis2@proton.me**.
+
+![gromfetch screenshot](https://github.com/Edx-X11/Gromfetch/assets/142403504/b08e62a9-b4bf-466f-86e1-f548d746b497)
+
+<div align="center"><sub>Made by <a href="https://github.com/Edx-X11">E_DX</a> · Enjoy using gromfetch! 🌕</sub></div>
