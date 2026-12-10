@@ -141,17 +141,23 @@ void print_memory_info() {
 
 void print_gpu_info() {
     /* DXGI lists every adapter, including a laptop's NVIDIA card that has no screen attached */
+    /* Windows' own software renderer ("Microsoft Basic Render Driver", vendor 0x1414) is only
+       shown when there is no real GPU, e.g. in a VM */
     IDXGIFactory1 *factory = NULL;
     IDXGIAdapter1 *adapter = NULL;
     UINT i;
     int found = 0;
+    char fallback[256] = "";
 
     if (SUCCEEDED(CreateDXGIFactory1(&IID_IDXGIFactory1, (void **)&factory))) {
         for (i = 0; IDXGIFactory1_EnumAdapters1(factory, i, &adapter) != DXGI_ERROR_NOT_FOUND; i++) {
             DXGI_ADAPTER_DESC1 desc;
-            if (SUCCEEDED(IDXGIAdapter1_GetDesc1(adapter, &desc)) && !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)) {
-                char name[256];
-                if (WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, name, sizeof(name), NULL, NULL) > 0) {
+            char name[256];
+            if (SUCCEEDED(IDXGIAdapter1_GetDesc1(adapter, &desc))
+                && WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, name, sizeof(name), NULL, NULL) > 0) {
+                if ((desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) || desc.VendorId == 0x1414) {
+                    if (!fallback[0]) snprintf(fallback, sizeof(fallback), "%s", trim(name));
+                } else {
                     printf("GPU: %s\n", trim(name));
                     found++;
                 }
@@ -160,7 +166,7 @@ void print_gpu_info() {
         }
         IDXGIFactory1_Release(factory);
     }
-    if (!found) printf("GPU: Unknown\n");
+    if (!found) printf("GPU: %s\n", fallback[0] ? fallback : "Unknown");
 }
 
 #else
