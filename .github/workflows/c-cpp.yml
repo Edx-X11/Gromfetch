@@ -12,12 +12,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
-    - name: configure
-      run: ./configure
-    - name: make
-      run: make
-    - name: make check
-      run: make check
-    - name: make distcheck
-      run: make distcheck
+    - uses: actions/checkout@v4
+    - name: install pciutils (for the GPU line)
+      run: sudo apt-get update && sudo apt-get install -y pciutils
+    - name: compile with strict warnings
+      run: gcc -std=c11 -D_DEFAULT_SOURCE -Wall -Wextra -Wpedantic -Werror -O2 -o gromfetch-ci gromfetch.c
+    - name: run
+      run: ./gromfetch-ci
+    - name: check for memory errors (AddressSanitizer + UBSan)
+      run: |
+        gcc -std=c11 -D_DEFAULT_SOURCE -g -fsanitize=address,undefined -fno-sanitize-recover=all -o gromfetch-asan gromfetch.c
+        ./gromfetch-asan
+    - name: check the output
+      run: |
+        out="$(./gromfetch-ci)"
+        echo "$out" | grep -q '^OS: '
+        echo "$out" | grep -q '^CPU: '
+        echo "$out" | grep -q '^Memory: [0-9]* MB'
+        # the CPU line must appear exactly once (it used to repeat per thread)
+        [ "$(echo "$out" | grep -c '^CPU: ')" -eq 1 ]
