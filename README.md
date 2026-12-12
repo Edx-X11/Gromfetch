@@ -4,6 +4,8 @@
 
 **A tiny, fast system info tool written in C: Linux and Windows, one binary, no dependencies.**
 
+A lightweight neofetch alternative for Linux and Windows: it shows your OS, kernel, uptime, CPU, cores, memory and every GPU the moment you open a terminal.
+
 [![Latest release](https://img.shields.io/github/v/release/Edx-X11/Gromfetch?style=flat-square&color=d98a8f&label=release)](https://github.com/Edx-X11/Gromfetch/releases/latest)
 [![Build (Linux + Windows)](https://img.shields.io/github/actions/workflow/status/Edx-X11/Gromfetch/build.yml?branch=main&style=flat-square&label=build)](https://github.com/Edx-X11/Gromfetch/actions/workflows/build.yml)
 [![CMake](https://img.shields.io/github/actions/workflow/status/Edx-X11/Gromfetch/cmake-single-platform.yml?branch=main&style=flat-square&label=cmake)](https://github.com/Edx-X11/Gromfetch/actions/workflows/cmake-single-platform.yml)
