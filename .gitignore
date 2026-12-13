@@ -53,3 +53,4 @@ dkms.conf
 
 # ...but keep the Windows installer scripts
 !windows/*.cmd
+_site/

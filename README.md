@@ -13,7 +13,7 @@ A lightweight neofetch alternative for Linux and Windows: it shows your OS, kern
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-8a8fb8?style=flat-square)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-8fae8b?style=flat-square)
 
-[Install](#-install) · [What it shows](#-what-it-shows) · [Windows Terminal](#-windows-terminal) · [Build from source](#-build-from-source) · [Troubleshooting](#-troubleshooting)
+[Website](https://gromfetch.etworks.xyz/) · [Install](#-install) · [What it shows](#-what-it-shows) · [Windows Terminal](#-windows-terminal) · [Build from source](#-build-from-source) · [Troubleshooting](#-troubleshooting)
 
 </div>
 
