@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gromfetch: a tiny, fast system-information tool for Linux and Windows</title>
+<meta name="description" content="Gromfetch is a free, open-source neofetch alternative written in C: one small binary for Linux and Windows that shows your OS, kernel, uptime, CPU, memory and every GPU instantly.">
+<meta name="theme-color" content="#160c12">
+<link rel="canonical" href="https://gromfetch.etworks.xyz/">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="etworks.xyz">
+<meta property="og:title" content="Gromfetch">
+<meta property="og:description" content="A tiny, fast system-information tool in C for Linux and Windows. One binary, no dependencies.">
+<meta property="og:url" content="https://gromfetch.etworks.xyz/">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Gromfetch", "url": "https://gromfetch.etworks.xyz/",
+ "applicationCategory": "UtilitiesApplication", "operatingSystem": "Linux, Windows 10, Windows 11",
+ "description": "A tiny, fast system-information tool written in C for Linux and Windows.", "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+ "codeRepository": "https://github.com/Edx-X11/Gromfetch", "downloadUrl": "https://github.com/Edx-X11/Gromfetch/releases/latest",
+ "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
+ "author": {"@type": "Person", "name": "Maddie/Matta", "alternateName": "E_DX", "url": "https://etworks.xyz/"}}
+</script>
+<link rel="stylesheet" href="edx-load.css">
+<script src="edx-load.js"></script>
+</head>
+<body>
+<div class="edx-load" aria-hidden="true"><img src="edx-logo.png" width="112" height="112" alt=""><p>Gromfetch<span>gromfetch.etworks.xyz</span></p><b><i></i></b></div>
+<a class="skip" href="#get">Skip to downloads</a>
+<header class="top">
+  <a class="mark" href="https://etworks.xyz/"><span class="sub">gromfetch</span><span class="apex">.etworks.xyz</span></a>
+  <nav aria-label="Site">
+    <a href="https://github.com/Edx-X11/Gromfetch/releases/latest">Releases</a>
+    <a href="https://github.com/Edx-X11/Gromfetch">Source</a>
+    <a href="https://etworks.xyz/">All projects</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div>
+    <h1>Gromfetch</h1>
+    <p class="lede">A tiny, fast system-information tool written in C. It shows your <b>OS, kernel, uptime, CPU, cores, memory and
+      every GPU</b> the moment you open a terminal, on <b>Linux</b> and <b>Windows</b>, from one small binary with no dependencies.</p>
+    <p class="actions">
+      <a class="btn" href="#get">Get it</a>
+      <a class="btn ghost" href="https://github.com/Edx-X11/Gromfetch/releases/latest">Latest release</a>
+    </p>
+    <p class="small">Free and open source under the GPL-3.0. Inspired by Neofetch.</p>
+  </div>
+  <figure class="term" aria-label="Example gromfetch output">
+    <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<pre><span class="p">$</span> gromfetch
+<span class="r">------------------------------------------------</span>
+<span class="k">OS:</span> Arch Linux x86_64
+<span class="k">Kernel:</span> 6.18.4-arch1-1
+<span class="k">Uptime:</span> 2 days 7 hours 33 minutes
+<span class="k">CPU:</span> AMD Ryzen 7 7800X3D 8-Core Processor
+<span class="k">Cores:</span> 8 (16 threads)
+<span class="k">Memory:</span> 31944 MB
+<span class="k">GPU:</span> NVIDIA Corporation AD107 [GeForce RTX 4060]
+<span class="r">------------------------------------------------</span></pre>
+    <figcaption class="small">Example output. Yours shows your own hardware.</figcaption>
+  </figure>
+</section>
+
+<section id="get" class="get" aria-labelledby="get-h">
+  <h2 id="get-h">Get it</h2>
+  <ol class="ways">
+    <li>
+      <h3>Windows 10 and 11</h3>
+      <p>Download the zip, unzip it and double-click <code>install.cmd</code>. No admin rights needed: it adds gromfetch to your PATH,
+        runs it when a PowerShell tab opens, and adds a Windows Terminal profile with a Blood Moon colour scheme.</p>
+      <p class="actions">
+        <a class="btn" href="https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-windows-x86_64.zip">Download for Windows</a>
+      </p>
+      <p class="small">Or in PowerShell: <code>irm https://github.com/Edx-X11/Gromfetch/releases/latest/download/install.ps1 | iex</code></p>
+    </li>
+    <li>
+      <h3>Linux, any 64-bit distro</h3>
+      <p>The binary is statically linked, so it runs on Arch, Ubuntu, Fedora, Debian and the rest. Install <code>pciutils</code>
+        for the GPU line if your distro doesn't include it.</p>
+<pre><code>curl -LO https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-linux-x86_64.tar.gz
+tar -xzf gromfetch-linux-x86_64.tar.gz
+sudo install -m755 gromfetch /usr/local/bin/gromfetch</code></pre>
+      <p class="actions"><a class="btn ghost" href="https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-linux-x86_64.tar.gz">Download for Linux</a></p>
+    </li>
+  </ol>
+  <p class="small">On Arch, <a href="https://repo.etworks.xyz/">E_DX's Arch Install Script</a> builds gromfetch for you and runs it in every terminal.</p>
+</section>
+
+<section class="how" aria-labelledby="how-h">
+  <h2 id="how-h">What it shows, and where from</h2>
+  <ul class="feats">
+    <li><h3>OS and kernel</h3><p>From <code>/etc/os-release</code> and <code>uname</code> on Linux; the registry and <code>RtlGetVersion</code> on Windows, which also tells Windows 11 apart from 10.</p></li>
+    <li><h3>CPU and cores</h3><p>The model name and core and thread counts, from <code>/proc/cpuinfo</code> or the Windows processor information.</p></li>
+    <li><h3>Every GPU</h3><p>Built-in graphics and graphics cards, including a laptop's card with no screen attached, from <code>lspci</code> or DXGI.</p></li>
+  </ul>
+</section>
+</main>
+
+<footer class="foot">
+  <p>Gromfetch is made by <a href="https://maddie.etworks.xyz/">Maddie/Matta (E_DX)</a> in Glasgow. Part of <a href="https://etworks.xyz/">etworks.xyz</a>.</p>
+  <p class="links"><a href="https://github.com/Edx-X11/Gromfetch">Source code</a><a href="https://github.com/Edx-X11/Gromfetch/releases">All releases</a><a href="https://github.com/Edx-X11/Gromfetch/issues">Report a problem</a><a href="mailto:matt@etworks.xyz">matt@etworks.xyz</a></p>
+</footer>
+</body>
+</html>
