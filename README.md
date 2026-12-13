@@ -252,7 +252,7 @@ GNU General Public License v3.0. See [LICENSE](LICENSE).
 
 ## 💬 Contact
 
-Questions or feedback? Reach out at **matthewlewis2@proton.me**.
+Questions or feedback? Reach out at **[matt@etworks.xyz](mailto:matt@etworks.xyz)**.
 
 ![gromfetch screenshot](https://github.com/Edx-X11/Gromfetch/assets/142403504/b08e62a9-b4bf-466f-86e1-f548d746b497)
 
