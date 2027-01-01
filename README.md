@@ -247,7 +247,7 @@ That was gromfetch v1. Update to [v1.1 or newer](https://github.com/Edx-X11/Grom
 
 See the [releases page](https://github.com/Edx-X11/Gromfetch/releases) for full notes.
 
-- **v1.2**: **macOS**, for Apple silicon and Intel in one download; **Linux on ARM**, with the board's name on computers like the Raspberry Pi; `gromfetch --version`
+- **v1.2**: **macOS**, for Apple silicon and Intel in one download; **Linux on ARM**, with the board's name on computers like the Raspberry Pi; other devices are no longer taken for GPUs on Linux; `gromfetch --version`
 - **v1.1**: CPU line no longer repeats once per thread; shows distro name, cores + threads, every GPU and uptime in days; builds with CMake 4; **native Windows build** with a one-click Windows Terminal installer; automatic Linux + Windows release builds
 - **v1**: first release
 

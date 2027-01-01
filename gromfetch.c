@@ -230,27 +230,43 @@ void print_memory_info() {
     printf("Memory: %lld MB\n", sysctl_number("hw.memsize") / (1024 * 1024));
 }
 
+/* A property that's text, whether it's kept as a string or as plain bytes. */
+static void registry_string(io_registry_entry_t at, CFStringRef key, char *out, size_t size) {
+    CFTypeRef v = IORegistryEntryCreateCFProperty(at, key, kCFAllocatorDefault, 0);
+    if (!v) return;
+    if (CFGetTypeID(v) == CFStringGetTypeID()) {
+        CFStringGetCString((CFStringRef)v, out, (CFIndex)size, kCFStringEncodingUTF8);
+    } else if (CFGetTypeID(v) == CFDataGetTypeID()) {
+        CFIndex n = CFDataGetLength((CFDataRef)v);
+        if (n > (CFIndex)size - 1) n = (CFIndex)size - 1;
+        CFDataGetBytes((CFDataRef)v, CFRangeMake(0, n), (UInt8 *)out);
+        out[n] = '\0';
+    }
+    CFRelease(v);
+}
+
 void print_gpu_info() {
-    /* Every GPU has an IOAccelerator. Apple's own carry their name there, and a graphics card's
-       is on the PCI device above it, so the search goes up as well. */
+    /* Every GPU has an IOAccelerator. Apple's own carry their name there. A graphics card's is on the
+       PCI device above it, so look that far up and no further: the next "model" is the whole Mac's. */
     io_iterator_t all = 0;
     io_service_t gpu;
     int found = 0;
     if (IOServiceGetMatchingServices(0, IOServiceMatching("IOAccelerator"), &all) == KERN_SUCCESS) {
         while ((gpu = IOIteratorNext(all))) {
             char name[256] = "";
-            CFTypeRef model = IORegistryEntrySearchCFProperty(gpu, kIOServicePlane, CFSTR("model"),
-                kCFAllocatorDefault, kIORegistryIterateRecursively | kIORegistryIterateParents);
-            if (model) {
-                if (CFGetTypeID(model) == CFStringGetTypeID()) {
-                    CFStringGetCString((CFStringRef)model, name, sizeof(name), kCFStringEncodingUTF8);
-                } else if (CFGetTypeID(model) == CFDataGetTypeID()) {
-                    CFIndex n = CFDataGetLength((CFDataRef)model);
-                    if (n > (CFIndex)sizeof(name) - 1) n = sizeof(name) - 1;
-                    CFDataGetBytes((CFDataRef)model, CFRangeMake(0, n), (UInt8 *)name);
-                    name[n] = '\0';
-                }
-                CFRelease(model);
+            io_registry_entry_t at = gpu;
+            registry_string(at, CFSTR("model"), name, sizeof(name));
+            IOObjectRetain(at);
+            while (name[0] == '\0' && !IOObjectConformsTo(at, "IOPCIDevice")) {
+                io_registry_entry_t up = 0;
+                kern_return_t ok = IORegistryEntryGetParentEntry(at, kIOServicePlane, &up);
+                IOObjectRelease(at);
+                at = up;
+                if (ok != KERN_SUCCESS) { at = 0; break; }
+            }
+            if (at) {
+                if (name[0] == '\0') registry_string(at, CFSTR("model"), name, sizeof(name));
+                IOObjectRelease(at);
             }
             if (name[0]) {
                 printf("GPU: %s\n", trim(name));
@@ -361,7 +377,8 @@ void print_memory_info() {
 
 void print_gpu_info() {
     /* 2>/dev/null: no "sh: lspci: not found" noise when pciutils is missing */
-    FILE *gpu_info = popen("lspci 2>/dev/null | grep -Ei 'vga|3d|2d|display'", "r");
+    /* only the kind of device counts: "Non-VGA unclassified device" isn't one, nor is a name or number with 3d in it */
+    FILE *gpu_info = popen("lspci 2>/dev/null | grep -Ei '^[^ ]+ (vga compatible|3d|2d|display) controller'", "r");
     int found = 0;
     if (gpu_info != NULL) {
         char line[512];
