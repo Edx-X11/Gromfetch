@@ -1,6 +1,9 @@
 /* gromfetch: a small system info tool, inspired by neofetch.
- * Builds on Linux (reads /proc, /etc/os-release, lspci) and on Windows
- * (registry, Win32 and DXGI), with the same output on both. */
+ * Builds on Linux (reads /proc, /etc/os-release, lspci), on macOS (sysctl
+ * and IOKit) and on Windows (registry, Win32 and DXGI), with the same output
+ * on all three. */
+
+#define GROMFETCH_VERSION "1.2"
 
 #ifdef _WIN32
 #  ifndef _WIN32_WINNT
@@ -13,6 +16,13 @@
 #else
 #  include <sys/utsname.h>
 #  include <unistd.h>
+#endif
+#ifdef __APPLE__
+#  include <sys/sysctl.h>
+#  include <sys/time.h>
+#  include <time.h>
+#  include <CoreFoundation/CoreFoundation.h>
+#  include <IOKit/IOKitLib.h>
 #endif
 
 #include <stdio.h>
@@ -169,6 +179,90 @@ void print_gpu_info() {
     if (!found) printf("GPU: %s\n", fallback[0] ? fallback : "Unknown");
 }
 
+#elif defined(__APPLE__)
+/* =============================== macOS =============================== */
+
+static int sysctl_string(const char *name, char *out, size_t size) {
+    if (sysctlbyname(name, out, &size, NULL, 0) != 0) return 0;
+    return out[0] != '\0';
+}
+
+static long long sysctl_number(const char *name) {
+    /* some of these are 32-bit and some 64-bit, and the kernel says which */
+    union { int i; long long l; } v;
+    size_t size = sizeof(v);
+    v.l = 0;
+    if (sysctlbyname(name, &v, &size, NULL, 0) != 0) return 0;
+    return size == sizeof(int) ? v.i : v.l;
+}
+
+void print_os_info() {
+    char version[64] = "";
+    struct utsname uname_data;
+    int known = uname(&uname_data) != -1;
+    const char *machine = known ? uname_data.machine : "";
+
+    sysctl_string("kern.osproductversion", version, sizeof(version));
+    /* an Intel build running under Rosetta is told "x86_64"; the Mac itself is arm64 */
+    if (sysctl_number("sysctl.proc_translated") == 1) machine = "arm64";
+
+    printf("OS: macOS%s%s %s\n", version[0] ? " " : "", version, machine);
+    if (known) printf("Kernel: Darwin %s\n", uname_data.release);
+}
+
+void print_uptime() {
+    struct timeval boot;
+    size_t size = sizeof(boot);
+    if (sysctlbyname("kern.boottime", &boot, &size, NULL, 0) == 0 && boot.tv_sec > 0)
+        print_uptime_seconds((long long)(time(NULL) - boot.tv_sec));
+    else
+        printf("Uptime: Unknown\n");
+}
+
+void print_cpu_info() {
+    char model[256] = "";
+    sysctl_string("machdep.cpu.brand_string", model, sizeof(model));
+    printf("CPU: %s\n", model[0] ? trim(model) : "Unknown");
+    print_cores((int)sysctl_number("hw.physicalcpu"), (int)sysctl_number("hw.logicalcpu"));
+}
+
+void print_memory_info() {
+    printf("Memory: %lld MB\n", sysctl_number("hw.memsize") / (1024 * 1024));
+}
+
+void print_gpu_info() {
+    /* Every GPU has an IOAccelerator. Apple's own carry their name there, and a graphics card's
+       is on the PCI device above it, so the search goes up as well. */
+    io_iterator_t all = 0;
+    io_service_t gpu;
+    int found = 0;
+    if (IOServiceGetMatchingServices(0, IOServiceMatching("IOAccelerator"), &all) == KERN_SUCCESS) {
+        while ((gpu = IOIteratorNext(all))) {
+            char name[256] = "";
+            CFTypeRef model = IORegistryEntrySearchCFProperty(gpu, kIOServicePlane, CFSTR("model"),
+                kCFAllocatorDefault, kIORegistryIterateRecursively | kIORegistryIterateParents);
+            if (model) {
+                if (CFGetTypeID(model) == CFStringGetTypeID()) {
+                    CFStringGetCString((CFStringRef)model, name, sizeof(name), kCFStringEncodingUTF8);
+                } else if (CFGetTypeID(model) == CFDataGetTypeID()) {
+                    CFIndex n = CFDataGetLength((CFDataRef)model);
+                    if (n > (CFIndex)sizeof(name) - 1) n = sizeof(name) - 1;
+                    CFDataGetBytes((CFDataRef)model, CFRangeMake(0, n), (UInt8 *)name);
+                    name[n] = '\0';
+                }
+                CFRelease(model);
+            }
+            if (name[0]) {
+                printf("GPU: %s\n", trim(name));
+                found++;
+            }
+            IOObjectRelease(gpu);
+        }
+        IOObjectRelease(all);
+    }
+    if (!found) printf("GPU: Unknown\n");
+}
+
 #else
 /* =============================== Linux =============================== */
 
@@ -242,9 +336,19 @@ void print_cpu_info() {
     }
     fclose(cpu_info);
 
+    /* ARM boards don't give the processor a name there, but most say which board they are */
+    if (model[0] == '\0') {
+        FILE *board = fopen("/proc/device-tree/model", "r");
+        if (board != NULL) {
+            size_t n = fread(model, 1, sizeof(model) - 1, board);
+            model[n] = '\0';
+            fclose(board);
+        }
+    }
+
     if (thread_count == 0) thread_count = (int)sysconf(_SC_NPROCESSORS_ONLN);
 
-    printf("CPU: %s\n", model[0] ? model : "Unknown");
+    printf("CPU: %s\n", model[0] ? trim(model) : "Unknown");
     print_cores(core_count, thread_count);
 }
 
@@ -274,6 +378,10 @@ void print_gpu_info() {
 #endif
 
 int main(int argc, char *argv[]) {
+    if (argc > 1 && strcmp(argv[1], "--version") == 0) {
+        printf("gromfetch %s\n", GROMFETCH_VERSION);
+        return 0;
+    }
     if (argc > 1 && strcmp(argv[1], "--shell") == 0) {
 #ifdef _WIN32
         printf("--shell prints a Linux/macOS build script and isn't available on Windows.\n");

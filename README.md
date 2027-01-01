@@ -2,16 +2,16 @@
 
 <div align="center">
 
-**A tiny, fast system info tool written in C: Linux and Windows, one binary, no dependencies.**
+**A tiny, fast system info tool written in C: Linux, macOS and Windows, one binary, no dependencies.**
 
-A lightweight neofetch alternative for Linux and Windows: it shows your OS, kernel, uptime, CPU, cores, memory and every GPU the moment you open a terminal.
+A lightweight neofetch alternative for Linux, macOS and Windows: it shows your OS, kernel, uptime, CPU, cores, memory and every GPU the moment you open a terminal.
 
 [![Latest release](https://img.shields.io/github/v/release/Edx-X11/Gromfetch?style=flat-square&color=d98a8f&label=release)](https://github.com/Edx-X11/Gromfetch/releases/latest)
-[![Build (Linux + Windows)](https://img.shields.io/github/actions/workflow/status/Edx-X11/Gromfetch/build.yml?branch=main&style=flat-square&label=build)](https://github.com/Edx-X11/Gromfetch/actions/workflows/build.yml)
+[![Build (Linux, macOS and Windows)](https://img.shields.io/github/actions/workflow/status/Edx-X11/Gromfetch/build.yml?branch=main&style=flat-square&label=build)](https://github.com/Edx-X11/Gromfetch/actions/workflows/build.yml)
 [![CMake](https://img.shields.io/github/actions/workflow/status/Edx-X11/Gromfetch/cmake-single-platform.yml?branch=main&style=flat-square&label=cmake)](https://github.com/Edx-X11/Gromfetch/actions/workflows/cmake-single-platform.yml)
 [![Downloads](https://img.shields.io/github/downloads/Edx-X11/Gromfetch/total?style=flat-square&color=b88caa)](https://github.com/Edx-X11/Gromfetch/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-8a8fb8?style=flat-square)](LICENSE)
-![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-8fae8b?style=flat-square)
+![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-8fae8b?style=flat-square)
 
 [Website](https://gromfetch.etworks.xyz/) · [Install](#-install) · [What it shows](#-what-it-shows) · [Windows Terminal](#-windows-terminal) · [Build from source](#-build-from-source) · [Troubleshooting](#-troubleshooting)
 
@@ -37,8 +37,8 @@ GPU: NVIDIA Corporation AD107 [GeForce RTX 4060]
 <sub>Example output. Yours shows your own hardware.</sub>
 
 - ⚡ **Instant.** Native C, no interpreter, no startup delay
-- 🐧🪟 **Linux and Windows** from one source file, with the same output on both
-- 📦 **Zero dependencies.** The Linux build is fully static; the Windows `.exe` needs no runtime
+- 🐧🍎🪟 **Linux, macOS and Windows** from one source file, with the same output on all three
+- 📦 **Zero dependencies.** The Linux build is fully static, the Mac one runs on Apple silicon and Intel, and the Windows `.exe` needs no runtime
 - 🎮 **Every GPU.** Shows CPU graphics *and* your graphics card, including a laptop's dGPU with no screen attached
 - 🖱️ **One-click Windows install** with Windows Terminal integration and a matching colour scheme
 
@@ -62,6 +62,17 @@ irm https://github.com/Edx-X11/Gromfetch/releases/latest/download/install.ps1 | 
 
 Just want the program? Grab **[`gromfetch-windows-x86_64.exe`](https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-windows-x86_64.exe)** and run it.
 
+### 🍎 macOS 11 and newer (Apple silicon and Intel)
+
+```bash
+curl -LO https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-macos.tar.gz
+tar -xzf gromfetch-macos.tar.gz
+sudo mkdir -p /usr/local/bin && sudo install -m755 gromfetch /usr/local/bin/gromfetch
+gromfetch
+```
+
+To see it in every new terminal: `echo 'command -v gromfetch >/dev/null && gromfetch' >> ~/.zshrc`
+
 ### 🐧 Linux (any 64-bit distro)
 
 ```bash
@@ -70,6 +81,8 @@ tar -xzf gromfetch-linux-x86_64.tar.gz
 sudo install -m755 gromfetch /usr/local/bin/gromfetch
 gromfetch
 ```
+
+On a Raspberry Pi or another ARM computer, use `gromfetch-linux-arm64.tar.gz` instead.
 
 The binary is statically linked, so it runs on Arch, Ubuntu, Fedora, Debian and the rest without needing matching libraries. For the GPU line, install `pciutils` (`lspci`) if your distro doesn't ship it.
 
@@ -88,21 +101,22 @@ echo 'command -v gromfetch >/dev/null && gromfetch' >> ~/.zshrc    # zsh
 
 ## 🔍 What it shows
 
-| Line | Example | Linux source | Windows source |
-|---|---|---|---|
-| **OS** | `Arch Linux x86_64` / `Windows 11 Pro 24H2 x86_64` | `/etc/os-release` | Registry + `RtlGetVersion` |
-| **Kernel** | `6.18.4-arch1-1` / `NT 10.0.26100` | `uname` | `RtlGetVersion` |
-| **Uptime** | `2 days 7 hours 33 minutes` | `/proc/uptime` | `GetTickCount64` |
-| **CPU** | `AMD Ryzen 7 7800X3D 8-Core Processor` | `/proc/cpuinfo` | Registry |
-| **Cores** | `8 (16 threads)` | `/proc/cpuinfo` | `GetLogicalProcessorInformationEx` |
-| **Memory** | `31944 MB` (total) | `sysconf` | `GlobalMemoryStatusEx` |
-| **GPU** | one line per GPU | `lspci` | DXGI |
+| Line | Example | Linux source | macOS source | Windows source |
+|---|---|---|---|---|
+| **OS** | `Arch Linux x86_64` / `Windows 11 Pro 24H2 x86_64` | `/etc/os-release` | `sysctl` | Registry + `RtlGetVersion` |
+| **Kernel** | `6.18.4-arch1-1` / `NT 10.0.26100` | `uname` | `uname` | `RtlGetVersion` |
+| **Uptime** | `2 days 7 hours 33 minutes` | `/proc/uptime` | `sysctl` | `GetTickCount64` |
+| **CPU** | `AMD Ryzen 7 7800X3D 8-Core Processor` | `/proc/cpuinfo` | `sysctl` | Registry |
+| **Cores** | `8 (16 threads)` | `/proc/cpuinfo` | `sysctl` | `GetLogicalProcessorInformationEx` |
+| **Memory** | `31944 MB` (total) | `sysconf` | `sysctl` | `GlobalMemoryStatusEx` |
+| **GPU** | one line per GPU | `lspci` | IOKit | DXGI |
 
 A few details worth knowing:
 
 - **Windows 11** reports itself as "Windows 10" in the registry. gromfetch checks the build number and shows the right name.
 - Windows' built-in **Microsoft Basic Render Driver** is hidden when a real GPU is present, and only shown in VMs with nothing else.
-- CPUs that don't report a model name (some ARM boards) show `CPU: Unknown` and still count their threads.
+- ARM boards such as the Raspberry Pi don't give their CPU a name, so the board's own name is shown instead. If there's neither, it says `CPU: Unknown` and still counts the threads.
+- An Intel build running on an Apple silicon Mac still says `arm64`, because that's what the Mac is.
 
 ---
 
@@ -135,7 +149,9 @@ This removes the program, the PATH entry, the startup line and the Windows Termi
 
 ## 🛠️ Build from source
 
-### Linux
+### Linux and macOS
+
+On a Mac you need Apple's command line tools (`xcode-select --install`) and CMake.
 
 ```bash
 # Arch
@@ -155,7 +171,8 @@ cmake --build build
 No CMake? A single compiler call works too:
 
 ```bash
-gcc -O2 -o gromfetch gromfetch.c
+gcc -O2 -o gromfetch gromfetch.c                                                  # Linux
+clang -O2 -framework IOKit -framework CoreFoundation -o gromfetch gromfetch.c    # macOS
 ```
 
 `gromfetch --shell` prints a ready-made build-and-run script:
@@ -230,6 +247,7 @@ That was gromfetch v1. Update to [v1.1 or newer](https://github.com/Edx-X11/Grom
 
 See the [releases page](https://github.com/Edx-X11/Gromfetch/releases) for full notes.
 
+- **v1.2**: **macOS**, for Apple silicon and Intel in one download; **Linux on ARM**, with the board's name on computers like the Raspberry Pi; `gromfetch --version`
 - **v1.1**: CPU line no longer repeats once per thread; shows distro name, cores + threads, every GPU and uptime in days; builds with CMake 4; **native Windows build** with a one-click Windows Terminal installer; automatic Linux + Windows release builds
 - **v1**: first release
 
@@ -237,14 +255,13 @@ See the [releases page](https://github.com/Edx-X11/Gromfetch/releases) for full 
 
 ## 🤝 Contributing
 
-Contributions are welcome! Open an [issue](https://github.com/Edx-X11/Gromfetch/issues) or a pull request. Every pull request is built and tested automatically on Linux and Windows, including the installer.
+Contributions are welcome! Open an [issue](https://github.com/Edx-X11/Gromfetch/issues) or a pull request. Every pull request is built and tested automatically on Linux, macOS and Windows, including the installer.
 
 Ideas that would be great to have:
 
 - 🎨 ASCII distro logos next to the info
 - 📊 Memory *used* as well as total
 - 🖥️ Display resolution and shell name
-- 🍎 macOS support
 
 ## 📄 License
 

@@ -1,6 +1,6 @@
-name: Build (Linux + Windows)
+name: Build (Linux, macOS and Windows)
 
-# Builds and tests gromfetch on Linux and Windows on every push / pull request.
+# Builds and tests gromfetch on Linux, macOS and Windows on every push / pull request.
 # When you publish a GitHub release, it also attaches the downloads to that release.
 # For a release that already exists: Actions > this workflow > Run workflow > enter its tag.
 
@@ -23,21 +23,77 @@ permissions:
 
 jobs:
   linux:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, arch: x86_64 }
+          - { os: ubuntu-24.04-arm, arch: arm64 }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build (static, runs on any 64-bit Linux)
+      - name: Build (static, runs on any Linux for this processor)
         run: gcc -std=c11 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -O2 -static -s -o gromfetch gromfetch.c
       - name: Run
         run: ./gromfetch
       - name: Package
         run: |
           mkdir dist
-          tar -czf dist/gromfetch-linux-x86_64.tar.gz gromfetch
+          tar -czf dist/gromfetch-linux-${{ matrix.arch }}.tar.gz gromfetch
       - uses: actions/upload-artifact@v4
         with:
-          name: linux
+          name: linux-${{ matrix.arch }}
           path: dist/*
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (one program for Apple silicon and Intel)
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -O2 -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 \
+            -framework IOKit -framework CoreFoundation -o gromfetch gromfetch.c
+          strip gromfetch
+          codesign --force --sign - gromfetch
+          lipo -info gromfetch
+      - name: Run and check the output
+        run: |
+          ./gromfetch | tee out.txt
+          for s in 'OS: macOS [0-9][0-9.]* arm64$' 'Kernel: Darwin [0-9]' 'Uptime: [0-9]' 'CPU: Apple' 'Cores: [1-9]' 'Memory: [1-9][0-9]* MB' 'GPU: '; do
+            grep -q "^$s" out.txt || { echo "::error::missing '$s'"; exit 1; }
+          done
+          [ "$(grep -c '^CPU: ' out.txt)" -eq 1 ]
+          ./gromfetch --version
+      - name: The Intel half, through Rosetta if it's there
+        run: |
+          if arch -x86_64 true 2>/dev/null; then arch -x86_64 ./gromfetch | tee intel.txt; grep -q 'OS: macOS .* arm64$' intel.txt; else echo "No Rosetta here"; fi
+      - name: Check for memory errors
+        run: |
+          clang -std=c11 -g -fsanitize=address,undefined -fno-sanitize-recover=all -framework IOKit -framework CoreFoundation -o asan gromfetch.c
+          ./asan
+      - name: CMake
+        run: cmake -B build && cmake --build build && ctest --test-dir build --output-on-failure
+      - name: Package
+        run: |
+          mkdir dist
+          tar -czf dist/gromfetch-macos.tar.gz gromfetch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+
+  macos-intel:
+    runs-on: macos-15-intel
+    needs: macos
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos
+      - name: The same download on an Intel Mac
+        run: |
+          tar -xzf gromfetch-macos.tar.gz
+          ./gromfetch | tee out.txt
+          grep -q '^OS: macOS [0-9][0-9.]* x86_64$' out.txt
+          grep -q '^CPU: Intel' out.txt
 
   windows:
     runs-on: windows-latest
@@ -124,7 +180,7 @@ jobs:
           path: dist/*
 
   attach-to-release:
-    needs: [ linux, windows ]
+    needs: [ linux, macos, macos-intel, windows ]
     if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
     runs-on: ubuntu-latest
     steps:
@@ -138,4 +194,5 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           ls -la dist
+          (cd dist && sha256sum * > SHA256SUMS)
           gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
