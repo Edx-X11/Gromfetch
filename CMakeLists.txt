@@ -15,6 +15,11 @@ if(WIN32)
   endif()
 endif()
 
+# macOS: Apple's own frameworks, for the GPU's name
+if(APPLE)
+  target_link_libraries(gromfetch PRIVATE "-framework IOKit" "-framework CoreFoundation")
+endif()
+
 # `ctest` (also run by the GitHub workflows) checks that gromfetch runs and prints its sections
 enable_testing()
 add_test(NAME runs COMMAND gromfetch)

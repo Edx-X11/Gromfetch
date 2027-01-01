@@ -5,8 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gromfetch: a tiny, fast system-information tool for Linux and Windows</title>
-<meta name="description" content="Gromfetch is a free, open-source neofetch alternative written in C: one small binary for Linux and Windows that shows your OS, kernel, uptime, CPU, memory and every GPU instantly.">
+<title>Gromfetch: a tiny, fast system-information tool for Linux, macOS and Windows</title>
+<meta name="description" content="Gromfetch is a free, open-source neofetch alternative written in C: one small binary for Linux, macOS and Windows that shows your OS, kernel, uptime, CPU, memory and every GPU instantly.">
 <meta name="theme-color" content="#160c12">
 <link rel="canonical" href="https://gromfetch.etworks.xyz/">
 <link rel="icon" href="favicon.png">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="etworks.xyz">
 <meta property="og:title" content="Gromfetch">
-<meta property="og:description" content="A tiny, fast system-information tool in C for Linux and Windows. One binary, no dependencies.">
+<meta property="og:description" content="A tiny, fast system-information tool in C for Linux, macOS and Windows. One binary, no dependencies.">
 <meta property="og:url" content="https://gromfetch.etworks.xyz/">
 <script type="application/ld+json">
 {
@@ -23,8 +23,8 @@
  "name": "Gromfetch",
  "url": "https://gromfetch.etworks.xyz/",
  "applicationCategory": "UtilitiesApplication",
- "operatingSystem": "Linux, Windows 10, Windows 11",
- "description": "A tiny, fast system-information tool written in C for Linux and Windows.",
+ "operatingSystem": "Linux, macOS 11 or newer, Windows 10, Windows 11",
+ "description": "A tiny, fast system-information tool written in C for Linux, macOS and Windows.",
  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
  "downloadUrl": "https://github.com/Edx-X11/Gromfetch/releases/latest",
  "offers": {
@@ -81,7 +81,7 @@
   <div>
     <h1>Gromfetch</h1>
     <p class="lede">A tiny, fast system-information tool written in C. It shows your <b>OS, kernel, uptime, CPU, cores, memory and
-      every GPU</b> the moment you open a terminal, on <b>Linux</b> and <b>Windows</b>, from one small binary with no dependencies.</p>
+      every GPU</b> the moment you open a terminal, on <b>Linux</b>, <b>macOS</b> and <b>Windows</b>, from one small binary with no dependencies.</p>
     <p class="actions">
       <a class="btn" href="#get">Get it</a>
       <a class="btn ghost" href="https://github.com/Edx-X11/Gromfetch/releases/latest">Latest release</a>
@@ -117,13 +117,22 @@
       <p class="small">Or in PowerShell: <code>irm https://github.com/Edx-X11/Gromfetch/releases/latest/download/install.ps1 | iex</code></p>
     </li>
     <li>
+      <h3>macOS 11 and newer</h3>
+      <p>One program for Apple silicon and Intel Macs, with nothing else to install.</p>
+<pre><code>curl -LO https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-macos.tar.gz
+tar -xzf gromfetch-macos.tar.gz
+sudo mkdir -p /usr/local/bin
+sudo install -m755 gromfetch /usr/local/bin/gromfetch</code></pre>
+      <p class="actions"><a class="btn ghost" href="https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-macos.tar.gz">Download for Mac</a></p>
+    </li>
+    <li>
       <h3>Linux, any 64-bit distro</h3>
       <p>The binary is statically linked, so it runs on Arch, Ubuntu, Fedora, Debian and the rest. Install <code>pciutils</code>
         for the GPU line if your distro doesn't include it.</p>
 <pre><code>curl -LO https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-linux-x86_64.tar.gz
 tar -xzf gromfetch-linux-x86_64.tar.gz
 sudo install -m755 gromfetch /usr/local/bin/gromfetch</code></pre>
-      <p class="actions"><a class="btn ghost" href="https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-linux-x86_64.tar.gz">Download for Linux</a></p>
+      <p class="actions"><a class="btn ghost" href="https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-linux-x86_64.tar.gz">Download for Linux</a> <a class="btn ghost" href="https://github.com/Edx-X11/Gromfetch/releases/latest/download/gromfetch-linux-arm64.tar.gz">For ARM, like a Raspberry Pi</a></p>
     </li>
   </ol>
   <p class="small">On Arch, <a href="https://repo.etworks.xyz/">E_DX's Arch Install Script</a> builds gromfetch for you and runs it in every terminal.</p>
@@ -132,9 +141,9 @@ sudo install -m755 gromfetch /usr/local/bin/gromfetch</code></pre>
 <section class="how" aria-labelledby="how-h">
   <h2 id="how-h">What it shows, and where from</h2>
   <ul class="feats">
-    <li><h3>OS and kernel</h3><p>From <code>/etc/os-release</code> and <code>uname</code> on Linux; the registry and <code>RtlGetVersion</code> on Windows, which also tells Windows 11 apart from 10.</p></li>
-    <li><h3>CPU and cores</h3><p>The model name and core and thread counts, from <code>/proc/cpuinfo</code> or the Windows processor information.</p></li>
-    <li><h3>Every GPU</h3><p>Built-in graphics and graphics cards, including a laptop's card with no screen attached, from <code>lspci</code> or DXGI.</p></li>
+    <li><h3>OS and kernel</h3><p>From <code>/etc/os-release</code> and <code>uname</code> on Linux; <code>sysctl</code> on macOS; the registry and <code>RtlGetVersion</code> on Windows, which also tells Windows 11 apart from 10.</p></li>
+    <li><h3>CPU and cores</h3><p>The model name and core and thread counts, from <code>/proc/cpuinfo</code>, <code>sysctl</code> or the Windows processor information.</p></li>
+    <li><h3>Every GPU</h3><p>Built-in graphics and graphics cards, including a laptop's card with no screen attached, from <code>lspci</code>, IOKit or DXGI.</p></li>
   </ul>
 </section>
 </main>

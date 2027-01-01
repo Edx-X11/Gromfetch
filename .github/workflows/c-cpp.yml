@@ -31,3 +31,17 @@ jobs:
         echo "$out" | grep -q '^Memory: [0-9]* MB'
         # the CPU line must appear exactly once (it used to repeat per thread)
         [ "$(echo "$out" | grep -c '^CPU: ')" -eq 1 ]
+    - name: only real GPUs are listed
+      run: |
+        mkdir fake
+        cat > fake/lspci <<'LIST'
+        #!/bin/sh
+        echo '00:01.3 Non-VGA unclassified device: Intel Corporation 82371AB/EB/MB PIIX4 ACPI (rev 08)'
+        echo '00:02.0 VGA compatible controller: Intel Corporation UHD Graphics 630'
+        echo '01:00.0 3D controller: NVIDIA Corporation TU117M [GeForce GTX 1650 Mobile]'
+        echo '03:00.0 Display controller: Advanced Micro Devices, Inc. [AMD/ATI] Navi 24'
+        echo '3d:00.0 Non-Volatile memory controller: Amazon.com, Inc. NVMe SSD Controller'
+        LIST
+        chmod +x fake/lspci
+        PATH="$PWD/fake:$PATH" ./gromfetch-ci | grep '^GPU: ' | tee gpus.txt
+        [ "$(wc -l < gpus.txt)" -eq 3 ] && ! grep -qE 'PIIX4|NVMe' gpus.txt
