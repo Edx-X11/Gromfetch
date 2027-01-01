@@ -45,3 +45,10 @@ jobs:
         chmod +x fake/lspci
         PATH="$PWD/fake:$PATH" ./gromfetch-ci | grep '^GPU: ' | tee gpus.txt
         [ "$(wc -l < gpus.txt)" -eq 3 ] && ! grep -qE 'PIIX4|NVMe' gpus.txt
+    - name: two processors, and strict C
+      run: |
+        for i in 0 1 2 3 4 5 6 7; do printf 'processor\t: %s\nmodel name\t: Two of these\nphysical id\t: %s\ncpu cores\t: 2\n\n' $i $((i % 2)); done > two
+        gcc -std=c11 -Wall -Wextra -Werror "-DCPUINFO=\"two\"" -fsanitize=address,undefined -fno-sanitize-recover=all -o strict gromfetch.c
+        ./strict | tee out.txt
+        grep -q '^Cores: 4 (8 threads)' out.txt
+        grep -q '^GPU: ' out.txt

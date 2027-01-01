@@ -3,7 +3,11 @@
  * and IOKit) and on Windows (registry, Win32 and DXGI), with the same output
  * on all three. */
 
-#define GROMFETCH_VERSION "1.2"
+#define GROMFETCH_VERSION "1.2.1"
+
+#if !defined(_WIN32) && !defined(__APPLE__) && !defined(_DEFAULT_SOURCE)
+#  define _DEFAULT_SOURCE   /* popen and friends, even when built with a strict -std=c11 */
+#endif
 
 #ifdef _WIN32
 #  ifndef _WIN32_WINNT
@@ -282,6 +286,10 @@ void print_gpu_info() {
 #else
 /* =============================== Linux =============================== */
 
+#ifndef CPUINFO   /* the tests point this at a file of their own */
+#  define CPUINFO "/proc/cpuinfo"
+#endif
+
 /* Value after the first ':' of a "key : value" line from /proc/cpuinfo. */
 static char *after_colon(char *line) {
     char *colon = strchr(line, ':');
@@ -328,7 +336,7 @@ void print_uptime() {
 }
 
 void print_cpu_info() {
-    FILE *cpu_info = fopen("/proc/cpuinfo", "r");
+    FILE *cpu_info = fopen(CPUINFO, "r");
     if (cpu_info == NULL) {
         printf("CPU: Unknown\n");
         return;
@@ -338,8 +346,11 @@ void print_cpu_info() {
     char model[256] = "";
     int core_count = 0;
     int thread_count = 0;
+    int chips[64];
+    int chip_count = 0;
     /* /proc/cpuinfo repeats every field once per logical CPU, so only the
-       first "model name" / "cpu cores" is kept and threads are counted. */
+       first "model name" / "cpu cores" is kept and threads are counted.
+       "cpu cores" is for one chip, and a server can have several. */
     while (fgets(line, sizeof(line), cpu_info)) {
         char *value;
         if (strncmp(line, "processor", 9) == 0) {
@@ -348,9 +359,14 @@ void print_cpu_info() {
             snprintf(model, sizeof(model), "%s", value);
         } else if (core_count == 0 && strncmp(line, "cpu cores", 9) == 0 && (value = after_colon(line))) {
             core_count = atoi(value);
+        } else if (strncmp(line, "physical id", 11) == 0 && (value = after_colon(line))) {
+            int id = atoi(value), i = 0;
+            while (i < chip_count && chips[i] != id) i++;
+            if (i == chip_count && chip_count < 64) chips[chip_count++] = id;
         }
     }
     fclose(cpu_info);
+    if (chip_count > 1) core_count *= chip_count;
 
     /* ARM boards don't give the processor a name there, but most say which board they are */
     if (model[0] == '\0') {
@@ -371,8 +387,9 @@ void print_cpu_info() {
 void print_memory_info() {
     long pages = sysconf(_SC_PHYS_PAGES);
     long page_size = sysconf(_SC_PAGE_SIZE);
-    long total_memory = pages * page_size;
-    printf("Memory: %ld MB\n", total_memory / (1024 * 1024));
+    /* long long: on a 32-bit system a long is too small for more than 2 GB */
+    long long total_memory = (long long)pages * page_size;
+    printf("Memory: %lld MB\n", total_memory / (1024 * 1024));
 }
 
 void print_gpu_info() {
